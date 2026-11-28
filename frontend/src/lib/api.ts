@@ -147,7 +147,7 @@ async function readCommand(response: Response): Promise<CommandResponse> {
 }
 
 export async function getDashboard(): Promise<Dashboard> {
-  const response = await fetch(`${API_URL}/api/dashboard`)
+  const response = await fetch(`${API_URL}/api/dashboard`, { cache: 'no-store' })
   if (!response.ok) throw new ApiError(`Dashboard failed: ${response.status}`)
   return response.json()
 }

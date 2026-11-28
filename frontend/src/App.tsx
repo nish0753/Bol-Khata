@@ -11,6 +11,14 @@ import { setSpeechLanguage } from './lib/speech'
 import { usePersistentState } from './lib/storage'
 import { MOBILE_QUERY, useMediaQuery } from './lib/useMediaQuery'
 
+// Several phones share one khata, so pull changes made elsewhere (entries, receipts) while the tab is open.
+const POLL_MS = 3000
+
+/** Ignores server_time, which changes on every request. */
+function sameData(a: DashboardData, b: DashboardData): boolean {
+  return JSON.stringify({ ...a, server_time: '' }) === JSON.stringify({ ...b, server_time: '' })
+}
+
 export default function App() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null)
   const [backendDown, setBackendDown] = useState(false)
@@ -20,6 +28,8 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null)
   const toastTimer = useRef<number | undefined>(undefined)
   const flashNonce = useRef(0)
+  const latest = useRef<DashboardData | null>(null) // the dashboard on screen, for the poller
+  const generation = useRef(0) // bumps on every own result, so an older poll answer is dropped
   // Phones: no countertop panel; a mic button in the app opens the soundbox as a bottom sheet.
   const isMobile = useMediaQuery(MOBILE_QUERY)
   const soundbox = useRef<SoundboxHandle>(null)
@@ -41,10 +51,48 @@ export default function App() {
   }, [dashboard, setCachedLang])
 
   useEffect(() => {
+    latest.current = dashboard
+  }, [dashboard])
+
+  useEffect(() => {
     getDashboard()
       .then(setDashboard)
       .catch(() => setBackendDown(true))
       .finally(() => setLoaded(true))
+  }, [])
+
+  // Live updates from other phones: poll while visible, and refresh at once on return to the tab.
+  useEffect(() => {
+    let inFlight = false
+    const refresh = () => {
+      if (document.hidden || inFlight || !latest.current) return
+      inFlight = true
+      const gen = generation.current
+      getDashboard()
+        .then((next) => {
+          const prev = latest.current
+          if (generation.current !== gen || !prev || sameData(prev, next)) return
+          // A new entry saved on another phone flashes its row, like a local one.
+          const top = next.recent_transactions[0]
+          if (top && top.id !== prev.recent_transactions[0]?.id && top.status === 'saved' && top.customer_id) {
+            flashNonce.current += 1
+            const change = top.type === 'payment' || top.credit_amount === 0 ? 'payment' : 'credit'
+            setFlash({ customerId: top.customer_id, change, nonce: flashNonce.current })
+          }
+          setDashboard(next)
+          setBackendDown(false)
+        })
+        .catch(() => {}) // a missed poll is fine; the next one retries
+        .finally(() => {
+          inFlight = false
+        })
+    }
+    const timer = window.setInterval(refresh, POLL_MS)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
   }, [])
 
   const showToast = useCallback((message: string) => {
@@ -55,6 +103,7 @@ export default function App() {
 
   // Any command result (soundbox or dashboard button) updates state and flashes the row.
   const onResult = useCallback((response: CommandResponse) => {
+    generation.current += 1
     setDashboard(response.dashboard)
     setBackendDown(false)
     if (response.changed_customer_id && response.change) {

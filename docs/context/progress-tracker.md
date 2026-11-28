@@ -329,6 +329,18 @@ Update this file after every meaningful implementation change.
     `docker compose` itself wasn't run locally (Docker isn't installed);
     the same Dockerfile built in Cloud Build.
 
+- 2026-11-28: Live updates across phones.
+  - Cause: the frontend loaded `GET /api/dashboard` once and then only
+    updated from its own responses. With several testers on one shared
+    khata, receipts and entries made on another phone never appeared
+    without a reload.
+  - `App.tsx` now polls the dashboard every 3 seconds while the tab is
+    visible, and refreshes on returning to the tab. An answer older than
+    the device's own latest result is dropped. A new saved entry from
+    elsewhere flashes its row. `getDashboard` uses `cache: 'no-store'`.
+  - Checks: lint, type check and build are clean. Not yet verified with two
+    real devices.
+
 ## In Progress
 
 - None yet.
