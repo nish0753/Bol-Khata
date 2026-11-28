@@ -1,0 +1,15 @@
+# Never send secrets, local data or build junk to the image / Cloud Build.
+**/.env
+**/.env.*
+!**/.env.example
+**/*.db
+backend/.venv/
+backend/tts_cache/
+**/__pycache__/
+**/.pytest_cache/
+frontend/node_modules/
+frontend/dist/
+.git/
+.DS_Store
+docs/
+data/

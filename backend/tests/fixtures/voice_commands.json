@@ -1,0 +1,330 @@
+{
+  "_about": "Answer key for the parser (docs/context/project-overview.md, Quality and Evaluation). 'expected' lists only the fields that must match; customer_name matches case-insensitively as a substring. Add cases; change existing expectations only with the user's agreement.",
+  "cases": [
+    {
+      "id": "sc1_standard_credit",
+      "text": "Ramesh chacha ko ₹150 ka cheeni aur tel udhaar likh do.",
+      "expected": {
+        "intent": "credit",
+        "customer_name": "ramesh",
+        "credit_amount": 150,
+        "cash_amount": 0,
+        "items": [
+          "cheeni",
+          "tel"
+        ]
+      }
+    },
+    {
+      "id": "sc2_mixed",
+      "text": "Suresh ₹200 ka samaan liya, ₹50 cash diya, baaki udhaar.",
+      "expected": {
+        "intent": "mixed",
+        "customer_name": "suresh",
+        "credit_amount": 150,
+        "cash_amount": 50,
+        "total_amount": 200
+      }
+    },
+    {
+      "id": "sc3_ambiguous_raju",
+      "text": "Raju ko ₹80 ka doodh udhaar likh do.",
+      "expected": {
+        "intent": "credit",
+        "customer_name": "raju",
+        "credit_amount": 80,
+        "items": [
+          "doodh"
+        ]
+      }
+    },
+    {
+      "id": "sc3_followup_raju_verma",
+      "text": "Raju Verma",
+      "open_follow_up": {
+        "status": "needs_clarification",
+        "question": "Kaun se Raju? Raju Verma ya Raju Kumar?",
+        "intent": "credit",
+        "customer_name": "Raju",
+        "candidates": [
+          "Raju Verma",
+          "Raju Kumar"
+        ],
+        "credit_amount": 80,
+        "cash_amount": 0,
+        "items": [
+          "doodh"
+        ]
+      },
+      "expected": {
+        "intent": "credit",
+        "customer_name": "raju verma",
+        "credit_amount": 80
+      }
+    },
+    {
+      "id": "sc4_balance_check",
+      "text": "Sharma ji ka kitna baaki hai?",
+      "expected": {
+        "intent": "balance_check",
+        "customer_name": "sharma"
+      }
+    },
+    {
+      "id": "sc5_undo",
+      "text": "galat ho gaya, pichla hatao",
+      "expected": {
+        "intent": "undo"
+      }
+    },
+    {
+      "id": "sc6_payment",
+      "text": "Ramesh chacha ne ₹100 jama kar diye.",
+      "expected": {
+        "intent": "payment",
+        "customer_name": "ramesh",
+        "cash_amount": 100,
+        "credit_amount": 0
+      }
+    },
+    {
+      "id": "num_dedh_sau",
+      "text": "Sharma ji ko dedh sau ka chawal udhaar likh do",
+      "expected": {
+        "intent": "credit",
+        "customer_name": "sharma",
+        "credit_amount": 150
+      }
+    },
+    {
+      "id": "num_sawa_sau",
+      "text": "Suresh ke khaate mein sawa sau udhaar likh do",
+      "expected": {
+        "intent": "credit",
+        "customer_name": "suresh",
+        "credit_amount": 125
+      }
+    },
+    {
+      "id": "num_dhai_sau_payment",
+      "text": "Raju Verma ne dhai sau wapas kiye",
+      "expected": {
+        "intent": "payment",
+        "customer_name": "raju verma",
+        "cash_amount": 250
+      }
+    },
+    {
+      "id": "num_paune_do_sau",
+      "text": "Ramesh chacha ko paune do sau ka aata baaki mein likh do",
+      "expected": {
+        "intent": "credit",
+        "customer_name": "ramesh",
+        "credit_amount": 175
+      }
+    },
+    {
+      "id": "devanagari_credit",
+      "text": "रमेश चाचा को डेढ़ सौ का तेल उधार लिख दो",
+      "expected": {
+        "intent": "credit",
+        "customer_name": "ramesh",
+        "credit_amount": 150
+      }
+    },
+    {
+      "id": "mixed_nakad",
+      "text": "Raju Kumar ne 300 ka saamaan liya, 100 nakad diye, baaki khaate mein",
+      "expected": {
+        "intent": "mixed",
+        "customer_name": "raju kumar",
+        "credit_amount": 200,
+        "cash_amount": 100
+      }
+    },
+    {
+      "id": "missing_amount",
+      "text": "Sharma ji ko chawal udhaar likh do",
+      "expected": {
+        "intent": "credit",
+        "customer_name": "sharma",
+        "credit_amount": null
+      }
+    },
+    {
+      "id": "followup_amount",
+      "text": "150 rupaye",
+      "open_follow_up": {
+        "status": "pending_amount",
+        "question": "Kitne rupaye likhun?",
+        "intent": "credit",
+        "customer_name": "Sharma Ji",
+        "items": [
+          "chawal"
+        ]
+      },
+      "expected": {
+        "intent": "credit",
+        "customer_name": "sharma",
+        "credit_amount": 150
+      }
+    },
+    {
+      "id": "followup_confirm_yes",
+      "text": "haan",
+      "open_follow_up": {
+        "status": "needs_confirmation",
+        "question": "12000 rupaye udhaar likhun? Haan ya nahi?",
+        "intent": "credit",
+        "customer_name": "Sharma Ji",
+        "credit_amount": 12000,
+        "cash_amount": 0
+      },
+      "expected": {
+        "intent": "credit",
+        "confirmation": "yes",
+        "credit_amount": 12000
+      }
+    },
+    {
+      "id": "followup_confirm_no",
+      "text": "nahi nahi",
+      "open_follow_up": {
+        "status": "needs_confirmation",
+        "question": "12000 rupaye udhaar likhun? Haan ya nahi?",
+        "intent": "credit",
+        "customer_name": "Sharma Ji",
+        "credit_amount": 12000,
+        "cash_amount": 0
+      },
+      "expected": {
+        "confirmation": "no"
+      }
+    },
+    {
+      "id": "unknown_customer",
+      "text": "Mohan ko 60 ka udhaar likh do",
+      "expected": {
+        "intent": "credit",
+        "customer_name": "mohan",
+        "credit_amount": 60
+      }
+    },
+    {
+      "id": "noise",
+      "text": "hmm haan wo... kya... achha",
+      "expected": {
+        "intent": "clarify",
+        "max_confidence": 0.69
+      }
+    },
+    {
+      "id": "items_with_prices",
+      "text": "Sharma ji ko 1 kilo chini 50 ka aur 1 litre sarson tel 180 ka udhaar likh do",
+      "expected": {
+        "intent": "credit",
+        "customer_name": "sharma",
+        "credit_amount": 230,
+        "items": [
+          {
+            "name": "chini",
+            "quantity": 1.0,
+            "unit": "kg",
+            "amount": 50
+          },
+          {
+            "name": "tel",
+            "quantity": 1.0,
+            "unit": "l",
+            "amount": 180
+          }
+        ]
+      }
+    },
+    {
+      "id": "items_total_only",
+      "text": "Ramesh chacha ko aadha kilo chini aur ek packet namak, kul 40 rupaye udhaar",
+      "expected": {
+        "intent": "credit",
+        "customer_name": "ramesh",
+        "credit_amount": 40,
+        "items": [
+          {
+            "name": "chini",
+            "quantity": 0.5,
+            "unit": "kg",
+            "amount": null
+          },
+          {
+            "name": "namak",
+            "quantity": 1.0,
+            "unit": "packet",
+            "amount": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "items_mismatch_total_kept",
+      "text": "Sharma ji ko chini 50 ki, tel 180 ka, total 250 udhaar likh do",
+      "expected": {
+        "intent": "credit",
+        "customer_name": "sharma",
+        "credit_amount": 250,
+        "items": [
+          {
+            "name": "chini",
+            "amount": 50
+          },
+          {
+            "name": "tel",
+            "amount": 180
+          }
+        ]
+      }
+    },
+    {
+      "id": "add_customer_full",
+      "text": "Naya customer Mohan, number 98765 43210, purana baaki 500",
+      "expected": {
+        "intent": "add_customer",
+        "customer_name": "mohan",
+        "phone": "9876543210",
+        "credit_amount": 500
+      }
+    },
+    {
+      "id": "add_customer_spoken_digits",
+      "text": "naya grahak Geeta, number nau aath saat chhah paanch char teen do ek zero",
+      "expected": {
+        "intent": "add_customer",
+        "customer_name": "geeta",
+        "phone": "9876543210"
+      }
+    },
+    {
+      "id": "add_customer_english",
+      "text": "New customer Kamla, phone nine one two three four double zero five six seven",
+      "expected": {
+        "intent": "add_customer",
+        "customer_name": "kamla",
+        "phone": "9123400567"
+      }
+    },
+    {
+      "id": "add_customer_name_answer",
+      "text": "Mohan",
+      "open_follow_up": {
+        "status": "needs_clarification",
+        "question": "Naye customer ka naam kya hai?",
+        "intent": "add_customer",
+        "phone": "9876511111"
+      },
+      "expected": {
+        "intent": "add_customer",
+        "customer_name": "mohan",
+        "phone": "9876511111"
+      }
+    }
+  ]
+}

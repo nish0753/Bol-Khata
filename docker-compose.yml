@@ -1,0 +1,28 @@
+# Run the production image locally:  docker compose up --build   ->  http://localhost:8080
+# No keys needed to start: the app opens and manual entries work. For voice, copy
+# backend/.env.example to backend/.env and set GEMINI_API_KEY (KEY=value, no spaces around "=").
+services:
+  bolkhata:
+    build: .
+    image: bolkhata:local
+    ports:
+      - "8080:8080"
+    env_file:
+      - path: backend/.env
+        required: false # the app starts without it; voice then shows "key not set"
+    environment:
+      # Overrides for the container (same values the image uses on Cloud Run).
+      BOLKHATA_DB_PATH: /data/Bol-Khata.db
+      TTS_CACHE_DIR: /data/tts_cache
+      CORS_ORIGINS: http://localhost:8080
+    volumes:
+      - bolkhata-data:/data # keeps customers, entries and cached voice across restarts
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  bolkhata-data:

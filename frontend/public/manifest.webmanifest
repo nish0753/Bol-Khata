@@ -1,0 +1,13 @@
+{
+  "name": "Bol-Khata",
+  "short_name": "Bol-Khata",
+  "description": "Bolkar khata likhiye — voice ledger for kirana shops",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/* Design tokens: see docs/context/ui-context.md. Use these, not raw hex. */
+@theme {
+  --color-sb-bg: #1f2125;
+  --color-sb-surface: #2b2e33;
+  --color-sb-text: #f5f5f4;
+  --color-sb-text-muted: #a1a1aa;
+
+  --color-bg-base: #f8fafc;
+  --color-bg-surface: #ffffff;
+  --color-text-primary: #0f172a;
+  --color-text-muted: #64748b;
+  --color-border-default: #e2e8f0;
+
+  --color-state-success: #16a34a;
+  --color-state-error: #dc2626;
+  --color-state-warning: #f59e0b;
+  --color-accent-primary: #2563eb;
+
+  --color-whatsapp: #25d366;
+  --color-whatsapp-bubble: #dcf8c6;
+  --color-whatsapp-bg: #ece5dd;
+
+  /* Android device mock (right panel) */
+  --color-device-frame: #0b0b0f;
+  --color-device-edge: #1c1c22;
+  --color-device-backdrop: #dfe4ec;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  /* Feel like an app on phones: no grey tap flash, no rubber-band scroll of the whole page. */
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+button {
+  touch-action: manipulation; /* no 300 ms double-tap-zoom delay */
+}
+
+/* Row flash after a voice update: red for new udhaar, green for jama. */
+@keyframes flash-credit {
+  from { background-color: color-mix(in srgb, var(--color-state-error) 22%, transparent); }
+  to { background-color: transparent; }
+}
+@keyframes flash-payment {
+  from { background-color: color-mix(in srgb, var(--color-state-success) 22%, transparent); }
+  to { background-color: transparent; }
+}
+.flash-credit { animation: flash-credit 1.6s ease-out; }
+.flash-payment { animation: flash-payment 1.6s ease-out; }
+
+@keyframes slide-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Countdown bar for the automatic 6-second answer window. */
+@keyframes shrink {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}

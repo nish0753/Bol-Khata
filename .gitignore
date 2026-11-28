@@ -1,0 +1,25 @@
+# Secrets
+.env
+!.env.example
+
+# Local data
+*.db
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+
+# Cached TTS audio
+backend/tts_cache/
+
+# Local docker data
+data/

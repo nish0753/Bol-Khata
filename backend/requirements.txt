@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+pydantic
+python-multipart
+python-dotenv
+rapidfuzz
+google-genai
+httpx
+# Optional speech-to-text provider (STT_PROVIDER=openai)
+openai
+# Tests
+pytest
